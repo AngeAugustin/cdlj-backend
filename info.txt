@@ -1,0 +1,1 @@
+Pour les changements de schéma : Utilisez npx prisma db push au lieu de npx prisma migrate dev

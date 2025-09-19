@@ -1,0 +1,321 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// Énumérations
+enum Role {
+  SUPERADMIN
+  DIOCESAIN
+  VICARIAL
+  PAROISSIAL
+}
+
+enum Sexe {
+  MASCULIN
+  FEMININ
+}
+
+enum StatutActivite {
+  EN_COURS
+  TERMINE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  PAYE
+  ANNULE
+}
+
+enum StatutLecteur {
+  ACTIF
+  INACTIF
+  SUSPENDU
+}
+
+// Modèle Utilisateur
+model User {
+  id            String     @id @default(uuid())
+  nom           String
+  prenom        String
+  email         String     @unique
+  password      String
+  telephone     String
+  adresse       String?
+  isActive      Boolean    @default(true)
+  vicariatId    String?
+  paroisseId    String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Relations
+  vicariat      Vicariat?  @relation(fields: [vicariatId], references: [id])
+  paroisse      Paroisse?  @relation(fields: [paroisseId], references: [id])
+  notifications Notification[]
+  activities    Activite[] @relation("ActiviteCreator")
+  userRoles     UserRole[]
+
+  @@index([email])
+  @@index([vicariatId])
+  @@index([paroisseId])
+}
+
+// Modèle UserRole pour gérer les rôles multiples
+model UserRole {
+  id        String   @id @default(uuid())
+  userId    String
+  role      Role
+  createdAt DateTime @default(now())
+
+  // Relations
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([userId])
+}
+
+// Modèle Vicariat
+model Vicariat {
+  id            String     @id @default(uuid())
+  nom           String     @unique
+  abreviation   String     @unique
+  aumonier      String
+  logo          String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Relations
+  paroisses     Paroisse[]
+  lecteurs      Lecteur[]
+  users         User[]
+  cotisations   Cotisation[]
+
+  @@index([nom])
+}
+
+// Modèle Paroisse
+model Paroisse {
+  id            String     @id @default(uuid())
+  nom           String
+  cure          String
+  logo          String?
+  vicariatId    String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Relations
+  vicariat      Vicariat   @relation(fields: [vicariatId], references: [id])
+  lecteurs      Lecteur[]
+  users         User[]
+
+  @@unique([nom, vicariatId])
+  @@index([vicariatId])
+}
+
+// Modèle Grade
+model Grade {
+  id            String     @id @default(uuid())
+  nom           String     @unique
+  niveau        Int
+  abreviation   String     @unique
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Relations
+  lecteurs      Lecteur[]
+  evaluations   Evaluation[]
+
+  @@index([niveau])
+}
+
+// Modèle Lecteur
+model Lecteur {
+  id                  String     @id @default(uuid())
+  matricule           String     @unique
+  nom                 String
+  prenom              String
+  dateNaissance       DateTime
+  sexe                Sexe
+  anneeAdhesion       Int
+  niveauScolaire      String
+  detailsScolaire     String?
+  contact             String
+  contactUrgence      String
+  adresse             String
+  mauxParticuliers    String?
+  photo               String?
+  statut              StatutLecteur @default(ACTIF)
+  gradeId             String
+  vicariatId          String
+  paroisseId          String
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  // Relations
+  grade               Grade      @relation(fields: [gradeId], references: [id])
+  vicariat            Vicariat   @relation(fields: [vicariatId], references: [id])
+  paroisse            Paroisse   @relation(fields: [paroisseId], references: [id])
+  participations      Participation[]
+  evaluationResults   EvaluationResult[]
+
+  @@index([matricule])
+  @@index([gradeId])
+  @@index([vicariatId])
+  @@index([paroisseId])
+}
+
+// Modèle Activité
+model Activite {
+  id              String         @id @default(uuid())
+  nom             String
+  dateDebut       DateTime
+  dateFin         DateTime
+  lieu            String
+  montant         Float
+  delaiPaiement   DateTime
+  image           String?
+  statut          StatutActivite @default(EN_COURS)
+  createdById     String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Relations
+  createdBy       User           @relation("ActiviteCreator", fields: [createdById], references: [id])
+  participations  Participation[]
+  evaluations     Evaluation[]
+
+  @@index([statut])
+  @@index([createdById])
+}
+
+// Modèle Participation
+model Participation {
+  id              String         @id @default(uuid())
+  lecteurId       String
+  activiteId      String
+  statutPaiement  StatutPaiement @default(EN_ATTENTE)
+  datePaiement    DateTime?
+  montantPaye     Float?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Relations
+  lecteur         Lecteur        @relation(fields: [lecteurId], references: [id])
+  activite        Activite       @relation(fields: [activiteId], references: [id])
+
+  @@unique([lecteurId, activiteId])
+  @@index([activiteId])
+  @@index([statutPaiement])
+}
+
+// Modèle Assemblée Générale
+model AssembleeGenerale {
+  id              String         @id @default(uuid())
+  nom             String
+  date            DateTime
+  lieu            String
+  statut          StatutActivite @default(EN_COURS)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Relations
+  rapports        Rapport[]
+
+  @@index([statut])
+}
+
+// Modèle Rapport
+model Rapport {
+  id                  String             @id @default(uuid())
+  assembleegeneraleId String
+  vicariatId          String
+  fichier             String
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  // Relations
+  assembleeGenerale   AssembleeGenerale  @relation(fields: [assembleegeneraleId], references: [id])
+
+  @@index([assembleegeneraleId])
+  @@index([vicariatId])
+}
+
+// Modèle Cotisation
+model Cotisation {
+  id              String     @id @default(uuid())
+  vicariatId      String
+  montant         Float
+  moisDebut       DateTime
+  moisFin         DateTime
+  reference       String     @unique
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  // Relations
+  vicariat        Vicariat   @relation(fields: [vicariatId], references: [id])
+
+  @@index([vicariatId])
+  @@index([reference])
+}
+
+// Modèle Évaluation
+model Evaluation {
+  id              String     @id @default(uuid())
+  nom             String
+  gradeId         String
+  activiteId      String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  // Relations
+  grade           Grade      @relation(fields: [gradeId], references: [id])
+  activite        Activite   @relation(fields: [activiteId], references: [id])
+  results         EvaluationResult[]
+
+  @@index([gradeId])
+  @@index([activiteId])
+}
+
+// Modèle Résultat d'évaluation
+model EvaluationResult {
+  id              String     @id @default(uuid())
+  evaluationId    String
+  lecteurId       String
+  note            Float?
+  isValidated     Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  // Relations
+  evaluation      Evaluation @relation(fields: [evaluationId], references: [id])
+  lecteur         Lecteur    @relation(fields: [lecteurId], references: [id])
+
+  @@unique([evaluationId, lecteurId])
+  @@index([lecteurId])
+}
+
+// Modèle Notification
+model Notification {
+  id              String     @id @default(uuid())
+  userId          String
+  titre           String
+  message         String
+  type            String
+  isRead          Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  // Relations
+  user            User       @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([isRead])
+}

@@ -1,0 +1,114 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ALLOWED_FILE_TYPES = exports.FILE_SIZE_LIMITS = exports.UPLOAD_PATHS = exports.ROLE_PERMISSIONS = exports.PERMISSIONS = exports.ROLES = void 0;
+// src/config/constants.ts
+exports.ROLES = {
+    SUPERADMIN: 'SUPERADMIN',
+    DIOCESAIN: 'DIOCESAIN',
+    VICARIAL: 'VICARIAL',
+    PAROISSIAL: 'PAROISSIAL',
+};
+exports.PERMISSIONS = {
+    // Gestion des utilisateurs
+    CREATE_USER: 'CREATE_USER',
+    UPDATE_USER: 'UPDATE_USER',
+    DELETE_USER: 'DELETE_USER',
+    VIEW_ALL_USERS: 'VIEW_ALL_USERS',
+    // Gestion des vicariats
+    CREATE_VICARIAT: 'CREATE_VICARIAT',
+    UPDATE_VICARIAT: 'UPDATE_VICARIAT',
+    DELETE_VICARIAT: 'DELETE_VICARIAT',
+    VIEW_ALL_VICARIATS: 'VIEW_ALL_VICARIATS',
+    // Gestion des paroisses
+    CREATE_PAROISSE: 'CREATE_PAROISSE',
+    UPDATE_PAROISSE: 'UPDATE_PAROISSE',
+    DELETE_PAROISSE: 'DELETE_PAROISSE',
+    VIEW_ALL_PAROISSES: 'VIEW_ALL_PAROISSES',
+    // Gestion des lecteurs
+    CREATE_LECTEUR: 'CREATE_LECTEUR',
+    UPDATE_LECTEUR: 'UPDATE_LECTEUR',
+    DELETE_LECTEUR: 'DELETE_LECTEUR',
+    VIEW_ALL_LECTEURS: 'VIEW_ALL_LECTEURS',
+    // Gestion des activités
+    CREATE_ACTIVITE: 'CREATE_ACTIVITE',
+    UPDATE_ACTIVITE: 'UPDATE_ACTIVITE',
+    DELETE_ACTIVITE: 'DELETE_ACTIVITE',
+    MANAGE_PARTICIPATION: 'MANAGE_PARTICIPATION',
+    // Gestion des assemblées
+    CREATE_ASSEMBLEE: 'CREATE_ASSEMBLEE',
+    UPDATE_ASSEMBLEE: 'UPDATE_ASSEMBLEE',
+    DELETE_ASSEMBLEE: 'DELETE_ASSEMBLEE',
+    UPLOAD_RAPPORT: 'UPLOAD_RAPPORT',
+    // Gestion des cotisations
+    CREATE_COTISATION: 'CREATE_COTISATION',
+    VIEW_ALL_COTISATIONS: 'VIEW_ALL_COTISATIONS',
+    // Gestion des grades
+    CREATE_GRADE: 'CREATE_GRADE',
+    UPDATE_GRADE: 'UPDATE_GRADE',
+    DELETE_GRADE: 'DELETE_GRADE',
+    // Gestion des évaluations
+    CREATE_EVALUATION: 'CREATE_EVALUATION',
+    UPDATE_EVALUATION: 'UPDATE_EVALUATION',
+    DELETE_EVALUATION: 'DELETE_EVALUATION',
+    VALIDATE_EVALUATION: 'VALIDATE_EVALUATION',
+};
+// Mapping des permissions par rôle
+exports.ROLE_PERMISSIONS = {
+    [exports.ROLES.SUPERADMIN]: Object.values(exports.PERMISSIONS),
+    [exports.ROLES.DIOCESAIN]: [
+        exports.PERMISSIONS.CREATE_USER,
+        exports.PERMISSIONS.UPDATE_USER,
+        exports.PERMISSIONS.VIEW_ALL_USERS,
+        exports.PERMISSIONS.CREATE_VICARIAT,
+        exports.PERMISSIONS.UPDATE_VICARIAT,
+        exports.PERMISSIONS.DELETE_VICARIAT,
+        exports.PERMISSIONS.VIEW_ALL_VICARIATS,
+        exports.PERMISSIONS.CREATE_PAROISSE,
+        exports.PERMISSIONS.UPDATE_PAROISSE,
+        exports.PERMISSIONS.DELETE_PAROISSE,
+        exports.PERMISSIONS.VIEW_ALL_PAROISSES,
+        exports.PERMISSIONS.VIEW_ALL_LECTEURS,
+        exports.PERMISSIONS.CREATE_ACTIVITE,
+        exports.PERMISSIONS.UPDATE_ACTIVITE,
+        exports.PERMISSIONS.DELETE_ACTIVITE,
+        exports.PERMISSIONS.CREATE_ASSEMBLEE,
+        exports.PERMISSIONS.UPDATE_ASSEMBLEE,
+        exports.PERMISSIONS.DELETE_ASSEMBLEE,
+        exports.PERMISSIONS.VIEW_ALL_COTISATIONS,
+        exports.PERMISSIONS.CREATE_GRADE,
+        exports.PERMISSIONS.UPDATE_GRADE,
+        exports.PERMISSIONS.DELETE_GRADE,
+        exports.PERMISSIONS.CREATE_EVALUATION,
+        exports.PERMISSIONS.UPDATE_EVALUATION,
+        exports.PERMISSIONS.DELETE_EVALUATION,
+        exports.PERMISSIONS.VALIDATE_EVALUATION,
+    ],
+    [exports.ROLES.VICARIAL]: [
+        exports.PERMISSIONS.VIEW_ALL_PAROISSES,
+        exports.PERMISSIONS.VIEW_ALL_LECTEURS,
+        exports.PERMISSIONS.UPLOAD_RAPPORT,
+        exports.PERMISSIONS.CREATE_COTISATION,
+    ],
+    [exports.ROLES.PAROISSIAL]: [
+        exports.PERMISSIONS.CREATE_LECTEUR,
+        exports.PERMISSIONS.UPDATE_LECTEUR,
+        exports.PERMISSIONS.DELETE_LECTEUR,
+        exports.PERMISSIONS.MANAGE_PARTICIPATION,
+    ],
+};
+exports.UPLOAD_PATHS = {
+    AVATARS: 'uploads/avatars/',
+    ACTIVITIES: 'uploads/activities/',
+    REPORTS: 'uploads/reports/',
+    LOGOS: 'uploads/logos/',
+};
+exports.FILE_SIZE_LIMITS = {
+    AVATAR: 3 * 1024 * 1024, // 3MB
+    ACTIVITY_IMAGE: 5 * 1024 * 1024, // 5MB
+    REPORT: 10 * 1024 * 1024, // 10MB
+    LOGO: 2 * 1024 * 1024, // 2MB
+};
+exports.ALLOWED_FILE_TYPES = {
+    IMAGES: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+    DOCUMENTS: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+};
